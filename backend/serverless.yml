@@ -1,0 +1,220 @@
+service: nestjs-serverless-backend
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  memorySize: 512
+  timeout: 15
+  environment:
+    AWS_ENDPOINT_URL: ${env:AWS_ENDPOINT_URL, 'http://localhost:4566'}
+    USERS_TABLE_NAME: ${self:service}-users-${self:provider.stage}
+    TRANSCRIPTIONS_TABLE_NAME: ${self:service}-transcriptions-${self:provider.stage}
+    USER_STORAGE_BUCKET_NAME: ${self:service}-user-storage-${self:provider.stage}
+    COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID, 'us-east-1_ministack'}
+    COGNITO_CLIENT_ID: ${env:COGNITO_CLIENT_ID, 'ministackclientid'}
+    SPEECHMATICS_API_KEY: ${env:SPEECHMATICS_API_KEY, ''}
+    TRANSCRIPTION_PROCESSOR_FUNCTION_NAME: ${self:service}-${self:provider.stage}-transcriptionProcessor
+    WEBHOOK_BASE_URL: ${env:WEBHOOK_BASE_URL, ''}
+    SPEECHMATICS_WEBHOOK_SECRET: ${env:SPEECHMATICS_WEBHOOK_SECRET, 'dev-webhook-secret'}
+    ENABLE_JOB_CHECKER: ${env:ENABLE_JOB_CHECKER, 'false'}
+
+  iamRoleStatements:
+    - Effect: Allow
+      Action:
+        - dynamodb:GetItem
+        - dynamodb:PutItem
+        - dynamodb:Query
+        - dynamodb:DeleteItem
+        - dynamodb:UpdateItem
+        - dynamodb:Scan
+      Resource:
+        - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:provider.environment.USERS_TABLE_NAME}*"
+        - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:provider.environment.TRANSCRIPTIONS_TABLE_NAME}*"
+    - Effect: Allow
+      Action:
+        - lambda:InvokeFunction
+      Resource:
+        - "arn:aws:lambda:${self:provider.region}:*:function:${self:provider.environment.TRANSCRIPTION_PROCESSOR_FUNCTION_NAME}"
+
+plugins:
+  - serverless-localstack
+  - serverless-offline
+
+custom:
+  # Sin este plugin, `serverless deploy` crea los recursos en AWS real en vez de en MiniStack
+  localstack:
+    stages:
+      - dev
+    host: ${env:AWS_ENDPOINT_HOST, 'http://localhost'}
+    edgePort: ${env:AWS_ENDPOINT_PORT, '4566'}
+    autostart: false
+  # Puerto distinto al 3000 del frontend (Nuxt dev) para evitar colisiones
+  serverless-offline:
+    httpPort: ${env:OFFLINE_HTTP_PORT, '3333'}
+
+functions:
+  main:
+    handler: dist/main.handler
+    timeout: 29
+    events:
+      - http:
+          path: /{proxy+}
+          method: any
+          authorizer:
+            name: CognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: !GetAtt CognitoUserPool.Arn
+      - http:
+          path: /
+          method: any
+          authorizer:
+            name: CognitoAuthorizer
+            type: COGNITO_USER_POOLS
+            arn: !GetAtt CognitoUserPool.Arn
+
+  # Lambda asíncrono sin timeout HTTP — procesa la descarga S3 + envío a Speechmatics
+  transcriptionProcessor:
+    handler: dist/transcription-processor.processorHandler
+    timeout: 300   # 5 minutos para ficheros grandes
+    memorySize: 1024
+    # Sin events HTTP — solo se invoca desde el Lambda principal
+
+  # Lambda periódico (EventBridge) — revisa jobs en status "running" cada 2 minutos
+  transcriptionJobChecker:
+    handler: dist/transcription-job-checker.jobCheckerHandler
+    timeout: 60
+    events:
+      - schedule: rate(2 minutes)
+
+resources:
+  Resources:
+    UserStorageBucket:
+      Type: 'AWS::S3::Bucket'
+      Properties:
+        BucketName: ${self:provider.environment.USER_STORAGE_BUCKET_NAME}
+
+    UsersDynamoDbTable:
+      Type: 'AWS::DynamoDB::Table'
+      Properties:
+        TableName: ${self:provider.environment.USERS_TABLE_NAME}
+        AttributeDefinitions:
+          - AttributeName: userId
+            AttributeType: S
+          - AttributeName: email
+            AttributeType: S
+        KeySchema:
+          - AttributeName: userId
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          - IndexName: EmailIndex
+            KeySchema:
+              - AttributeName: email
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+        BillingMode: PAY_PER_REQUEST
+
+    TranscriptionsDynamoDbTable:
+      Type: 'AWS::DynamoDB::Table'
+      Properties:
+        TableName: ${self:provider.environment.TRANSCRIPTIONS_TABLE_NAME}
+        AttributeDefinitions:
+          - AttributeName: userId
+            AttributeType: S
+          - AttributeName: createdAt
+            AttributeType: S
+        KeySchema:
+          - AttributeName: userId
+            KeyType: HASH
+          - AttributeName: createdAt
+            KeyType: RANGE
+        BillingMode: PAY_PER_REQUEST
+
+    CognitoUserPool:
+      Type: 'AWS::Cognito::UserPool'
+      Properties:
+        UserPoolName: invox-user-pool-${self:provider.stage}
+        UsernameAttributes:
+          - email
+        AutoVerifiedAttributes:
+          - email
+
+    CognitoUserPoolClient:
+      Type: 'AWS::Cognito::UserPoolClient'
+      Properties:
+        ClientName: invox-user-pool-client-${self:provider.stage}
+        UserPoolId: !Ref CognitoUserPool
+        ExplicitAuthFlows:
+          - ALLOW_USER_PASSWORD_AUTH
+          - ALLOW_REFRESH_TOKEN_AUTH
+          - ALLOW_USER_SRP_AUTH
+
+    CognitoIdentityPool:
+      Type: 'AWS::Cognito::IdentityPool'
+      Properties:
+        IdentityPoolName: invox-identity-pool-${self:provider.stage}
+        AllowUnauthenticatedIdentities: false
+        CognitoIdentityProviders:
+          - ClientId: !Ref CognitoUserPoolClient
+            ProviderName: !GetAtt CognitoUserPool.ProviderName
+
+    CognitoIdentityPoolAuthenticatedRole:
+      Type: 'AWS::IAM::Role'
+      Properties:
+        RoleName: invox-identity-authenticated-${self:provider.stage}
+        AssumeRolePolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Principal:
+                Federated: cognito-identity.amazonaws.com
+              Action: sts:AssumeRoleWithWebIdentity
+              Condition:
+                StringEquals:
+                  cognito-identity.amazonaws.com:aud: !Ref CognitoIdentityPool
+                ForAnyValue:StringLike:
+                  cognito-identity.amazonaws.com:amr: authenticated
+        Policies:
+          - PolicyName: user-owned-s3-prefix
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action: s3:ListBucket
+                  Resource: !GetAtt UserStorageBucket.Arn
+                  Condition:
+                    StringLike:
+                      s3:prefix:
+                        - Fn::Join:
+                            - ''
+                            - - 'users/$'
+                              - '{cognito-identity.amazonaws.com:sub}/*'
+                - Effect: Allow
+                  Action:
+                    - s3:GetObject
+                    - s3:PutObject
+                    - s3:DeleteObject
+                  Resource:
+                    Fn::Join:
+                      - ''
+                      - - !GetAtt UserStorageBucket.Arn
+                        - '/users/$'
+                        - '{cognito-identity.amazonaws.com:sub}/*'
+
+    CognitoIdentityPoolRoleAttachment:
+      Type: 'AWS::Cognito::IdentityPoolRoleAttachment'
+      Properties:
+        IdentityPoolId: !Ref CognitoIdentityPool
+        Roles:
+          authenticated: !GetAtt CognitoIdentityPoolAuthenticatedRole.Arn
+
+  Outputs:
+    CognitoUserPoolId:
+      Value: !Ref CognitoUserPool
+    CognitoUserPoolClientId:
+      Value: !Ref CognitoUserPoolClient
+    CognitoIdentityPoolId:
+      Value: !Ref CognitoIdentityPool
+

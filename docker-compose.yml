@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  ministack:
+    image: ministackorg/ministack:latest
+    container_name: ministack_server
+    ports:
+      - "4566:4566"
+    environment:
+      - MINISTACK_REGION=us-east-1
+      - PERSIST_STATE=1
+      - STATE_DIR=/data/ministack-state
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - "./docker/ministack/data:/data"
+      - "/var/run/docker.sock:/var/run/docker.sock"
