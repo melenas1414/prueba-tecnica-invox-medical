@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materialize Design Starter - OnlineExpansions</title>
+  
+  <!-- Material Icons & Google Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+  
+  <!-- Materialize CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+
+  <style>
+    body {
+      display: flex;
+      min-height: 100vh;
+      flex-direction: column;
+      font-family: 'Roboto', sans-serif;
+      background-color: #f4f6f8;
+    }
+    main {
+      flex: 1 0 auto;
+    }
+    .hero-panel {
+      background: linear-gradient(135deg, #00897b 0%, #004d40 100%);
+      color: white;
+      padding: 3rem 0;
+      margin-bottom: 2rem;
+    }
+    .card {
+      border-radius: 8px;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card.hoverable:hover {
+      transform: translateY(-4px);
+    }
+    footer.page-footer {
+      background-color: #004d40;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header>
+    <nav class="teal darken-2 z-depth-2">
+      <div class="nav-wrapper container">
+        <a href="https://onlineexpansions.com" class="brand-logo bold">
+          <i class="material-icons left">layers</i>OnlineExpansions
+        </a>
+        <a href="#" data-target="mobile-menu" class="sidenav-trigger"><i class="material-icons">menu</i></a>
+        <ul class="right hide-on-med-and-down">
+          <li class="active"><a href="#!">Inicio</a></li>
+          <li><a href="#componentes">Componentes</a></li>
+          <li><a href="#formulario">Formulario</a></li>
+          <li><a href="#modal-demo" class="modal-trigger">Modal</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Mobile Sidenav -->
+    <ul class="sidenav" id="mobile-menu">
+      <li>
+        <div class="user-view">
+          <div class="background teal lighten-1"></div>
+          <a href="#user"><span class="white-text name">Santiago Galán</span></a>
+          <a href="#email"><span class="white-text email">info@onlineexpansions.com</span></a>
+        </div>
+      </li>
+      <li><a href="#!"><i class="material-icons">dashboard</i>Dashboard</a></li>
+      <li><a href="#componentes"><i class="material-icons">widgets</i>Componentes</a></li>
+      <li><a href="#formulario"><i class="material-icons">edit</i>Formulario</a></li>
+      <li><div class="divider"></div></li>
+      <li><a href="https://onlineexpansions.com" target="_blank"><i class="material-icons">launch</i>onlineexpansions.com</a></li>
+    </ul>
+  </header>
+
+  <main>
+    <!-- Hero Banner -->
+    <section class="hero-panel z-depth-1">
+      <div class="container">
+        <h3 class="light">Materialize Design System</h3>
+        <p class="flow-text">Plantilla interactiva creada bajo las guías de Material Design y optimizada para web apps responsive.</p>
+        <a class="waves-effect waves-light btn-large yellow darken-2 grey-text text-darken-4 bold" onclick="M.toast({html: '¡Bienvenido a la demo de Materialize!', classes: 'rounded teal darken-2'})">
+          <i class="material-icons left">notifications_active</i>Probar Toast
+        </a>
+      </div>
+    </section>
+
+    <!-- Cards Grid -->
+    <div class="container" id="componentes">
+      <div class="row">
+
+        <!-- Card 1 -->
+        <div class="col s12 m6 l4">
+          <div class="card hoverable z-depth-1">
+            <div class="card-content">
+              <span class="card-title teal-text text-darken-3">
+                <i class="material-icons left">palette</i>Diseño Táctil
+              </span>
+              <p>Sombras z-depth dinámicas, elevación por capas y micro-interacciones suaves con efecto ripple.</p>
+            </div>
+            <div class="card-action">
+              <a href="#" class="teal-text text-darken-2">Saber Más</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="col s12 m6 l4">
+          <div class="card hoverable z-depth-1">
+            <div class="card-content">
+              <span class="card-title indigo-text text-darken-2">
+                <i class="material-icons left">devices</i>Grid Responsive
+              </span>
+              <p>Layout fluido de 12 columnas adaptable a cualquier dispositivo móvil, tablet o desktop.</p>
+            </div>
+            <div class="card-action">
+              <a href="#" class="indigo-text">Ver Layout</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="col s12 m6 l4">
+          <div class="card hoverable z-depth-1">
+            <div class="card-content">
+              <span class="card-title cyan-text text-darken-3">
+                <i class="material-icons left">bolt</i>Rápida Integración
+              </span>
+              <p>Componentes listos para producción con inicialización automática JavaScript y soporte modular.</p>
+            </div>
+            <div class="card-action">
+              <a href="#" class="cyan-text text-darken-3">Ver Código</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Form Section -->
+      <div class="row" id="formulario">
+        <div class="col s12">
+          <div class="card z-depth-2" style="padding: 1.5rem;">
+            <span class="card-title teal-text text-darken-3">
+              <i class="material-icons left">assignment</i>Formulario Interactivo
+            </span>
+            <form>
+              <div class="row">
+                <div class="input-field col s12 m6">
+                  <i class="material-icons prefix">person</i>
+                  <input id="user_name" type="text" class="validate" value="Santiago Galán" required>
+                  <label for="user_name">Nombre Completo</label>
+                </div>
+                <div class="input-field col s12 m6">
+                  <i class="material-icons prefix">email</i>
+                  <input id="user_email" type="email" class="validate" value="info@onlineexpansions.com" required>
+                  <label for="user_email">Correo Electrónico</label>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="input-field col s12 m6">
+                  <select id="user_service">
+                    <option value="" disabled>Selecciona servicio</option>
+                    <option value="1" selected>Desarrollo Web & UI</option>
+                    <option value="2">Consultoría Técnica TPM</option>
+                    <option value="3">Integración de APIs</option>
+                  </select>
+                  <label>Servicio Requerido</label>
+                </div>
+                <div class="col s12 m6" style="padding-top: 1rem;">
+                  <div class="switch">
+                    <label>
+                      Inactivo
+                      <input type="checkbox" checked>
+                      <span class="lever"></span>
+                      Notificaciones Email
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn waves-effect waves-light teal darken-2" type="button" onclick="M.toast({html: 'Formulario enviado con éxito', classes: 'green darken-1'})">
+                Enviar Formulario <i class="material-icons right">send</i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="fixed-action-btn">
+      <a class="btn-floating btn-large teal darken-2 pulse z-depth-3">
+        <i class="large material-icons">add</i>
+      </a>
+      <ul>
+        <li><a class="btn-floating red tooltipped" data-position="left" data-tooltip="Nueva Alerta"><i class="material-icons">alarm</i></a></li>
+        <li><a class="btn-floating blue tooltipped" data-position="left" data-tooltip="Guardar Registro"><i class="material-icons">save</i></a></li>
+      </ul>
+    </div>
+  </main>
+
+  <!-- Modal Demo -->
+  <div id="modal-demo" class="modal">
+    <div class="modal-content">
+      <h4 class="teal-text text-darken-3"><i class="material-icons left">info_outline</i>Diálogo Material</h4>
+      <p>Este es un modal interactivo estilizado con las pautas de Material Design y Materialize CSS.</p>
+    </div>
+    <div class="modal-footer">
+      <a href="#!" class="modal-close waves-effect waves-red btn-flat">Cerrar</a>
+      <a href="#!" class="modal-close waves-effect waves-green btn teal white-text">Aceptar</a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="page-footer">
+    <div class="container">
+      <div class="row">
+        <div class="col l6 s12">
+          <h5 class="white-text">OnlineExpansions</h5>
+          <p class="grey-text text-lighten-4">Soluciones de software de alto impacto y experiencia de usuario excepcional.</p>
+        </div>
+        <div class="col l4 offset-l2 s12">
+          <h5 class="white-text">Enlaces</h5>
+          <ul>
+            <li><a class="grey-text text-lighten-3" href="https://onlineexpansions.com" target="_blank">onlineexpansions.com</a></li>
+            <li><a class="grey-text text-lighten-3" href="https://github.com/melenas1414" target="_blank">GitHub: melenas1414</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-copyright teal darken-4">
+      <div class="container">
+        © 2026 Santiago Galán - OnlineExpansions. Licencia GPLv3.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Materialize JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      M.AutoInit();
+    });
+  </script>
+</body>
+</html>
