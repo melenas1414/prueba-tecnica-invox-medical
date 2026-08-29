@@ -1,0 +1,30 @@
+{
+  "name": "frontend",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "author": "Santiago Galán <santiagogalan13@gmail.com>",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "test": "mkdir -p dist_test && echo '{\"type\":\"commonjs\"}' > dist_test/package.json && ./node_modules/.bin/tsc --module CommonJS --esModuleInterop true --target ES2022 --skipLibCheck true --outDir dist_test utils/*.ts utils/*.spec.ts && node test_runner.cjs",
+    "cypress:open": "cypress open",
+    "cypress:run": "cypress run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.540.0",
+    "@aws-sdk/credential-provider-cognito-identity": "^3.540.0",
+    "materialize-css": "^1.0.0-rc.2",
+    "nuxt": "^3.11.0",
+    "vue": "^3.4.0",
+    "vue-router": "^4.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "cypress": "^13.7.0",
+    "typescript": "^5.4.0"
+  }
+}
